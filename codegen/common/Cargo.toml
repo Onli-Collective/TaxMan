@@ -1,0 +1,10 @@
+[package]
+name = "taxman-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+syn = { version = "3.0.10", features = ["full", "visit-mut"] }
+quote = "1.0.47"

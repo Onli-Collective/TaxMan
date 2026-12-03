@@ -6,26 +6,38 @@
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Money {}
 
-pub fn is_default<T: PartialEq + Default>(value: &T) -> bool {
-    value == &T::default()
-}
-
-taxman::patches! {
+taxman::patch! {
     #[append(
+        // Warn on manually specifying a trait already set to auto-derive based on
+        // workspace settings.
         derive(Clone, Debug),
         doc = "Happy Hour!"
     )]
-    schema at VatRegistration as Y {
-        "original-field" as rust_field,
-        amount: Money,
+    schema "VatRegistration" as Y ~ struct {
+        "original-field" as rust_field: usize,
+        "amount": _,
         #[prepend(
             doc = "Rate as a percentage.",
         )]
-        #[replace(serde(default, skip_serializing_if = "is_default"))]
-        rate as ?: std::collections::HashSet<_>,
-        legacy: ?,
+        // #[replace(serde(default, skip_serializing_if = "is_default"))]
+        "rate" as ?: std::collections::HashSet<_>,
+        "legacy": _?,
         "enum" as enumeration: _?,
     }
 
-    operation A {}
+    schema at
+        ["/pets/{petId}"].put.response(200).content(JSON) as ?
+    ~ struct {
+        #[replace(doc = "Updated name of the pet")]
+        "name" as non_compliant_name: String?,
+        #[replace(doc = "Updated status of the pet")]
+        "status": String,
+    }
+
+    // TODO: Should warn on an empty struct/enum schema
+    schema at ["/account/{id}"].get.response(200).content(JSON) ~ struct {}
+    // TODO: And this, which does absolutely nothing.
+    schema at ["/account/{id}"].get.response(200).content(JSON) ~ type _;
+
+    // Also should error on duplicate targets for patches.
 }
