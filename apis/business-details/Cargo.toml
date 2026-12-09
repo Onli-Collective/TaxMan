@@ -11,5 +11,5 @@ url = "https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/
 [dependencies]
 hmrc = { path = "../common", package = "hmrc-common" }
 taxman = { path = "../../codegen/codegen" }
-serde = { version = "*", features = ["derive"]}
+serde = { workspace = true, features = ["derive"]}
 
