@@ -13,24 +13,29 @@ codegen = [
     "dep:openapi",
     "dep:thiserror",
     "dep:tokio",
-    "dep:serde",
     "dep:cargo_toml",
+    "dep:cargo_metadata"
 ]
 macros = ["dep:taxman-macros"]
 default = ["macros"]
 
 [[bin]]
-name = "taxman"
+name = "cargo-taxman"
+path = "src/main.rs"
 required-features = ["codegen"]
+
 
 [dependencies]
 taxman-macros = { path = "../macros", optional = true }
-proc-macro2 = { version = "1.0.107", optional = true }
-quote = { version = "1.0.47", optional = true }
+
+proc-macro2 = { workspace = true, optional = true }
+syn = { workspace = true, features = ["full"], optional = true }
+quote = { workspace = true, optional = true }
+
 reqwest = { version = "0.13.4", features = ["blocking"], optional = true }
-syn = { version = "3.0.5", features = ["full"], optional = true }
-openapi = { git = "https://github.com/Onli-Collective/OpenAPI.git", optional = true }
+openapi = { path = "../openapi", optional = true }
 thiserror = { version = "2.0.20", optional = true }
 tokio = { version = "1.53.3", features = ["macros"], optional = true }
-serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde.workspace = true
 cargo_toml = { version = "1.0.1", optional = true }
+cargo_metadata = {version = "0.23.1", optional = true}
